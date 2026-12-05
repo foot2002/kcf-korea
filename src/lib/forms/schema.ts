@@ -61,6 +61,7 @@ export const FORM_NAMES = {
   cpo: "CPO지원",
   pledge: "실천선언참여",
   monitor: "지키미사전신청",
+  guard: "국민행동참여",
   contact: "문의",
 } as const;
 
@@ -71,6 +72,7 @@ export const STATUSES = {
   [FORM_NAMES.cpo]: ["접수", "검토중", "선정", "지원 중", "지원 종료", "반려"],
   [FORM_NAMES.pledge]: ["접수", "확인 완료", "게시", "게시 종료", "반려"],
   [FORM_NAMES.monitor]: ["사전 신청", "연락 완료", "선발", "미선발"],
+  [FORM_NAMES.guard]: ["참여", "안내 완료", "철회 요청", "파기"],
   [FORM_NAMES.contact]: ["접수", "답변 중", "답변 완료", "종결"],
 } as const;
 
@@ -84,6 +86,10 @@ export const STATUS_BADGE: Record<string, string> = {
   선정: "border-[#0B3A6E] text-[#0B3A6E]",
   "확인 완료": "border-[#0B3A6E] text-[#0B3A6E]",
   선발: "border-[#0B3A6E] text-[#0B3A6E]",
+  참여: "border-[#0B3A6E] text-[#0B3A6E]",
+  "안내 완료": "border-[#0F766E] text-[#0F766E]",
+  "철회 요청": "border-[#9A3412] text-[#9A3412]",
+  파기: "border-[#4B5563] text-[#374151]",
   "계정 개설": "border-[#0F766E] text-[#0F766E]",
   "지원 중": "border-[#0F766E] text-[#0F766E]",
   게시: "border-[#0F766E] text-[#0F766E]",
@@ -101,6 +107,7 @@ export const RETENTION = {
   [FORM_NAMES.cpo]: "상태가 '지원 종료' 또는 '반려'가 된 날 즉시 파기합니다.",
   [FORM_NAMES.pledge]: "상태가 '게시 종료' 또는 '반려'가 된 날부터 1년 뒤 파기합니다.",
   [FORM_NAMES.monitor]: "접수일부터 18개월 뒤 파기합니다. 관리자가 보유기간을 바꿀 수 있습니다. '미선발'이 되면 그날부터 6개월 뒤 파기합니다.",
+  [FORM_NAMES.guard]: "접수일부터 12개월 뒤 파기합니다. '철회 요청' 또는 '파기'가 되면 그날 파기합니다.",
   [FORM_NAMES.contact]: "상태가 '답변 완료'가 된 날부터 3년 뒤 파기합니다.",
 } as const;
 
@@ -170,6 +177,31 @@ export const monitorSchema = z.object({
   consentPrivacy: consentField,
 });
 
+const contactEither = z
+  .string()
+  .trim()
+  .min(1, ask("연락처"))
+  .max(254, "254자까지 입력할 수 있습니다.")
+  .refine((value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || /^[0-9+().\-\s]{8,30}$/.test(value), "휴대폰 번호 또는 이메일 형식을 확인해 주세요.");
+
+export const guardJoinSchema = z.object({
+  nick: textField("별명", 40),
+  contact: contactEither,
+  grade: z.string().trim().max(40, "40자까지 입력할 수 있습니다."),
+  estimate: z.string().trim().max(40, "40자까지 입력할 수 있습니다."),
+  intent: z.literal("참여"),
+  consentPrivacy: consentField,
+});
+
+export const guardWithdrawSchema = z.object({
+  nick: z.string().trim().max(40, "40자까지 입력할 수 있습니다."),
+  contact: contactEither,
+  grade: z.string().trim().max(40, "40자까지 입력할 수 있습니다."),
+  estimate: z.string().trim().max(40, "40자까지 입력할 수 있습니다."),
+  intent: z.literal("철회"),
+  consentPrivacy: consentField,
+});
+
 export const contactSchema = z.object({
   type: z.enum(INQUIRY_TYPES, { errorMap: () => ({ message: "문의 유형을 선택해 주세요." }) }),
   affiliation: z.string().trim().max(100, "100자까지 입력할 수 있습니다."),
@@ -185,6 +217,8 @@ export type FreeInput = z.infer<typeof freeSchema>;
 export type CpoInput = z.infer<typeof cpoSchema>;
 export type PledgeInput = z.infer<typeof pledgeSchema>;
 export type MonitorInput = z.infer<typeof monitorSchema>;
+export type GuardJoinInput = z.infer<typeof guardJoinSchema>;
+export type GuardWithdrawInput = z.infer<typeof guardWithdrawSchema>;
 export type ContactInput = z.infer<typeof contactSchema>;
 
 export function fieldErrors(error: z.ZodError) {

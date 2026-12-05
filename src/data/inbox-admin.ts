@@ -7,6 +7,7 @@ export type InboxView =
   | "inbox-cpo"
   | "inbox-pledge"
   | "inbox-monitor"
+  | "inbox-guard"
   | "inbox-contact"
   | "inbox-audit";
 
@@ -17,6 +18,7 @@ export const INBOX_NAV: { id: InboxView; label: string; form?: FormName }[] = [
   { id: "inbox-cpo", label: "CPO 특별 지원", form: FORM_NAMES.cpo },
   { id: "inbox-pledge", label: "실천선언 참여", form: FORM_NAMES.pledge },
   { id: "inbox-monitor", label: "지키미 사전 신청", form: FORM_NAMES.monitor },
+  { id: "inbox-guard", label: "국민행동 참여", form: FORM_NAMES.guard },
   { id: "inbox-contact", label: "문의", form: FORM_NAMES.contact },
   { id: "inbox-audit", label: "작업 기록" },
 ];
@@ -45,6 +47,11 @@ export const FIELD_LABELS: Record<string, string> = {
   contactEmail: "담당자 이메일",
   contactPhone: "담당자 연락처",
   name: "이름",
+  nick: "별명",
+  contact: "연락처",
+  grade: "참고 등급",
+  estimate: "참고 산정액",
+  intent: "참여 구분",
   email: "이메일",
   region: "거주 시·도",
   interests: "관심 분야",

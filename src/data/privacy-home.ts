@@ -115,10 +115,10 @@ export const BUSINESSES = [
   },
   {
     no: "04",
-    title: "개인정보 지키미 모니터링단",
-    status: "모집 예정",
-    purpose: "국민이 공개된 신청·설문 화면을 함께 살피고, 우려가 있으면 알립니다.",
-    metric: "사전 신청 접수 중",
+    title: "개인정보지킴이 국민행동",
+    status: "참여",
+    purpose: "유출된 개인정보의 배상 범위를 확인하고, 100만 국민행동에 참여합니다.",
+    metric: "별명과 연락처로 참여",
     to: "/privacy-center/rights",
     icon: "Users",
   },
@@ -128,7 +128,7 @@ export const FLOW = [
   { title: "진단", body: "SURE-CHECK로 공개된 수집 화면을 진단합니다." },
   { title: "교육", body: "법과 실무 대응을 교육합니다." },
   { title: "보급", body: "검증된 수집 도구를 안내합니다." },
-  { title: "감시", body: "국민과 함께 수집 현장을 살핍니다." },
+  { title: "참여", body: "개인정보지킴이 국민행동으로 함께합니다." },
 ];
 
 export const ACHIEVEMENTS = [

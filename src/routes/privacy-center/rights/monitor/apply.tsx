@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { MonitorPreapplyForm } from "@/components/forms/PublicForms";
 import { PrivacySubPageHeader } from "@/components/privacy/PrivacySubPageHeader";
@@ -21,6 +21,11 @@ export const Route = createFileRoute("/privacy-center/rights/monitor/apply")({
         />
         <section className="border-t border-[#D1D5DB] bg-white">
           <div className="container-page max-w-3xl py-12 md:py-16">
+            <p className="mb-6 text-[15px] leading-relaxed text-[#374151]">
+              개인정보지킴이 100만 국민행동 참여는{" "}
+              <Link to="/privacy-center/rights" className="font-bold text-navy underline">참여 페이지</Link>
+              에서 별명과 연락처로 받습니다.
+            </p>
             <MonitorPreapplyForm />
           </div>
         </section>

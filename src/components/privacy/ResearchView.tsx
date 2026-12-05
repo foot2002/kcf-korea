@@ -534,7 +534,7 @@ export function ResearchView() {
             SURE-CHECK 자가진단
           </Link>
           <Link to="/privacy-center/rights" className="btn-secondary-kcf">
-            지키미 모니터링단 알아보기
+            개인정보지킴이 국민행동
           </Link>
         </div>
       </PcSection>

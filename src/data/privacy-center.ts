@@ -20,6 +20,6 @@ export const PRIVACY_CENTER_PAGES: PrivacyNavItem[] = [
       { label: "우수기관·SURE MARK", to: "/privacy-center/sure-mark" },
     ],
   },
-  { label: "개인정보 지키미 모니터링단", to: "/privacy-center/rights", badge: "모집 예정" },
+  { label: "개인정보지킴이 국민행동", to: "/privacy-center/rights" },
   { label: "소식·자료", to: "/privacy-center/publications" },
 ];

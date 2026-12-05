@@ -56,7 +56,7 @@ function textOf(value: unknown) {
 export function rawName(item: InboxItem) {
   const data = item.plain?.data;
   if (!data) return "";
-  return textOf(data.orgName) || textOf(data.company) || textOf(data.name);
+  return textOf(data.orgName) || textOf(data.company) || textOf(data.name) || textOf(data.nick) || textOf(data.contact);
 }
 
 export function maskedName(item: InboxItem) {
@@ -70,6 +70,7 @@ export function kindLabel(item: InboxItem) {
   if (item.form === FORM_NAMES.cpo) return textOf(data.promotion);
   if (item.form === FORM_NAMES.pledge) return "실천선언";
   if (item.form === FORM_NAMES.monitor) return textOf(data.region);
+  if (item.form === FORM_NAMES.guard) return textOf(data.intent) === "철회" ? "철회" : textOf(data.grade);
   return textOf(data.type);
 }
 
@@ -89,6 +90,7 @@ export function defaultRetentionUntil(form: FormName, createdAt: string, status:
   if (form === FORM_NAMES.cpo) return status === "지원 종료" || status === "반려" ? localDate(new Date(changed)) : "";
   if (form === FORM_NAMES.pledge) return status === "게시 종료" || status === "반려" ? shiftDate(changed, 12) : "";
   if (form === FORM_NAMES.monitor) return status === "미선발" ? shiftDate(changed, 6) : shiftDate(createdAt, 18);
+  if (form === FORM_NAMES.guard) return status === "철회 요청" || status === "파기" ? localDate(new Date(changed)) : shiftDate(createdAt, 12);
   if (status === "답변 완료" || status === "종결") return shiftDate(changed, 36);
   return "";
 }

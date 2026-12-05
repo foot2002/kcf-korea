@@ -26,6 +26,7 @@ export const PRIVACY_REFUSAL_NOTICE =
 export type PrivacyConsentVariant =
   | "contact-inquiry"
   | "monitor-apply"
+  | "guard-join"
   | "free-apply"
   | "cpo-apply"
   | "pledge-submit";
@@ -50,6 +51,12 @@ const NOTICES: Record<PrivacyConsentVariant, PrivacyConsentNotice> = {
     requiredItems: "이름 또는 활동명, 이메일, 거주 시·도, 관심 분야, 참여 동기, 희망 활동 방식",
     optionalItems: "연락처, 모집 소식 알림 수신",
   },
+  "guard-join": {
+    title: "개인정보 수집·이용 동의 (필수)",
+    purpose: "개인정보지킴이 100만 국민행동 참여 등록과 안내, 철회 요청 처리",
+    requiredItems: "연락처(휴대폰 번호 또는 이메일). 참여 시 별명",
+    optionalItems: "참고 등급, 참고 산정액",
+  },
   "free-apply": {
     title: "개인정보 수집·이용 동의 (필수)",
     purpose: "온라인조사플랫폼 신청 접수, 약정 진행, 계정 안내 및 운영 연락",
@@ -73,6 +80,7 @@ const NOTICES: Record<PrivacyConsentVariant, PrivacyConsentNotice> = {
 const RETENTION_BY_VARIANT: Partial<Record<PrivacyConsentVariant, string>> = {
   "contact-inquiry": "상태가 '답변 완료'가 된 날부터 3년",
   "monitor-apply": "접수일부터 18개월. '미선발'이 되면 그날부터 6개월",
+  "guard-join": "접수일부터 12개월. '철회 요청' 또는 '파기'가 되면 그날",
   "free-apply": "상태가 '이용 종료' 또는 '반려'가 된 날 즉시 파기. 그 전에는 만료일 없음",
   "cpo-apply": "상태가 '지원 종료' 또는 '반려'가 된 날 즉시 파기",
   "pledge-submit": "상태가 '게시 종료' 또는 '반려'가 된 날부터 1년",

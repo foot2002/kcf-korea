@@ -153,14 +153,14 @@ const PRIVACY_MEGA: Record<string, Omit<SiteNavItem, "label" | "to" | "badge">> 
     ],
   },
   "/privacy-center/rights": {
-    gnbLabel: "지키미 모니터링단",
+    gnbLabel: "100만 국민행동",
     icon: "Users",
     image: illMonitor,
-    description: "국민이 공개된 신청·설문 화면을 함께 살피고, 우려가 있으면 알립니다.",
+    description: "유출된 개인정보의 배상 범위를 확인하고, 개인정보지킴이 100만 국민행동에 참여합니다.",
     cards: [
-      { label: "활동 안내", hash: "about", icon: "Info", description: "모니터링단이 하는 일" },
-      { label: "사전 신청", hash: "pre-apply", icon: "UserPlus", description: "활동 사전 신청" },
-      { label: "활동 원칙", hash: "rules", icon: "Scale", description: "함께 지키는 활동 원칙" },
+      { label: "참고 산정", hash: "calculator", icon: "Scale", description: "배상 범위와 참고 등급을 확인합니다." },
+      { label: "100만 명을 모으는 이유", hash: "why", icon: "Users", description: "인원별 국민행동 계획" },
+      { label: "참여하기", hash: "join", icon: "UserPlus", description: "별명과 연락처로 참여합니다." },
     ],
   },
   "/privacy-center/publications": {

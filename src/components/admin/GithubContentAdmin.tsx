@@ -23,7 +23,7 @@ import {
 } from "@/lib/content/load";
 import { parseBanner, parseEducation, parseInstitutions, parseMonitor, parseNotices, parsePledges, parsePopups, parsePublications, parseSlides, parseStats, safeParse } from "@/lib/content/parse";
 import { romanizeFileName, todayStamp } from "@/lib/content/slug";
-import { FORM_NAMES, type FormName } from "@/lib/forms/schema";
+import { STATUSES, type FormName } from "@/lib/forms/schema";
 import {
   CONTENT_FILES,
   SLIDE_IMAGE_OPTIONS,
@@ -638,7 +638,7 @@ export function GithubContentAdmin() {
       {INBOX_NAV.map((item) => {
         const active = inboxView === item.id;
         const count = item.form ? inboxCounts[item.form] : undefined;
-        const first = item.form === FORM_NAMES.monitor ? "사전 신청" : "접수";
+        const first = item.form ? STATUSES[item.form][0] : "";
         return (
           <button key={item.id} type="button" aria-current={active ? "page" : undefined} className={`flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-[14px] font-semibold ${active ? "bg-white text-[#0B3A6E]" : "text-white"}`} onClick={() => setInboxView(item.id)}>
             <span>{item.label}</span>
