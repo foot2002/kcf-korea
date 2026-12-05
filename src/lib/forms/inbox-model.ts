@@ -132,9 +132,39 @@ export function searchText(item: InboxItem) {
     .toLowerCase();
 }
 
+const COLUMN_ORDER = ["nick", "name", "contact", "phone", "email", "grade", "estimate", "intent", "orgName", "orgKind", "company", "title", "type", "region", "body", "motivation", "note"];
+
+export function dataColumnKeys(items: InboxItem[]) {
+  const keys = new Set<string>();
+  for (const item of items) {
+    for (const key of Object.keys(item.plain?.data ?? {})) keys.add(key);
+  }
+  return [...keys].sort((left, right) => {
+    const leftOrder = COLUMN_ORDER.indexOf(left);
+    const rightOrder = COLUMN_ORDER.indexOf(right);
+    const leftRank = leftOrder === -1 ? 100 : leftOrder;
+    const rightRank = rightOrder === -1 ? 100 : rightOrder;
+    if (leftRank !== rightRank) return leftRank - rightRank;
+    return labelFor(left).localeCompare(labelFor(right), "ko");
+  });
+}
+
 export function csvFor(items: InboxItem[]) {
-  const header = ["접수번호", "접수일", "종류", "이름", "구분", "상태", "보유기간 만료일", "메모"];
-  const lines = [header, ...items.map((item) => [item.id, item.createdAt, item.form, rawName(item), kindLabel(item), effectiveStatus(item), retentionUntil(item), item.overlay?.adminMemo ?? ""])];
+  const columns = dataColumnKeys(items);
+  const header = ["접수번호", "접수일", "종류", ...columns.map((key) => labelFor(key)), "상태", "보유기간 만료일", "메모", "첨부"];
+  const lines = [
+    header,
+    ...items.map((item) => [
+      item.id,
+      item.createdAt,
+      item.form,
+      ...columns.map((key) => fieldText(item.plain?.data[key])),
+      effectiveStatus(item),
+      retentionUntil(item),
+      item.overlay?.adminMemo ?? "",
+      item.plain?.attachmentName ?? "",
+    ]),
+  ];
   const body = lines.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\r\n");
   return `\uFEFF${body}`;
 }

@@ -133,16 +133,48 @@ async function writeBytes(token: string, path: string, bytes: Uint8Array, messag
   return body.content?.sha ?? "";
 }
 
+async function githubMessage(response: Response) {
+  let detail = "";
+  try {
+    const body = (await response.json()) as { message?: string };
+    if (typeof body.message === "string") detail = body.message.slice(0, 180);
+  } catch {
+    detail = "";
+  }
+  return detail ? `${errorText(response.status)} ${detail}` : errorText(response.status);
+}
+
+async function readSha(token: string, path: string): Promise<string | null> {
+  const repo = inboxRepoName();
+  assertInboxRepo(repo);
+  const response = await fetch(`${API}/repos/${repo}/contents/${encodedPath(path)}?ref=${INBOX_BRANCH}`, { headers: headers(token) });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(await githubMessage(response));
+  const body = (await response.json()) as { sha?: string };
+  return body.sha ?? null;
+}
+
 async function removeFile(token: string, path: string, sha: string, message: string) {
   const repo = inboxRepoName();
   assertInboxRepo(repo);
-  const response = await fetch(`${API}/repos/${repo}/contents/${encodedPath(path)}`, {
-    method: "DELETE",
-    headers: headers(token),
-    body: JSON.stringify({ message, sha, branch: INBOX_BRANCH }),
-  });
-  if (response.status === 404) return;
-  if (!response.ok) throw new Error(errorText(response.status));
+  let current = (await readSha(token, path)) || sha;
+  if (!current) return;
+  const url = `${API}/repos/${repo}/contents/${encodedPath(path)}`;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const response = await fetch(url, {
+      method: "DELETE",
+      headers: headers(token),
+      body: JSON.stringify({ message, sha: current, branch: INBOX_BRANCH }),
+    });
+    if (response.status === 404 || response.ok) return;
+    if (attempt === 0 && (response.status === 409 || response.status === 422)) {
+      const again = await readSha(token, path);
+      if (!again) return;
+      current = again;
+      continue;
+    }
+    throw new Error(await githubMessage(response));
+  }
 }
 
 export async function loadInbox(token: string, privateKey: CryptoKey, onProgress?: (done: number, total: number) => void): Promise<{ items: InboxItem[]; truncated: boolean }> {
@@ -213,12 +245,15 @@ export async function saveStatus(token: string, item: InboxItem, status: StatusP
 }
 
 export async function deleteInboxItem(token: string, item: InboxItem, login: string) {
-  await removeFile(token, item.path, item.sha, `inbox: delete ${item.id.slice(0, 8)}`);
-  if (item.record.attachment && item.attachmentSha) {
-    await removeFile(token, item.record.attachment.path, item.attachmentSha, `inbox: delete ${item.id.slice(0, 8)}`);
+  const note = `inbox: delete ${item.id.slice(0, 8)}`;
+  await removeFile(token, item.path, item.sha, note);
+  if (item.record.attachment?.path) await removeFile(token, item.record.attachment.path, item.attachmentSha ?? "", note);
+  await removeFile(token, `data/status/${item.id}.json`, item.overlaySha ?? "", note);
+  try {
+    await appendAudit(token, { at: new Date().toISOString(), login, action: "delete", form: item.form, id: item.id });
+  } catch {
+    // 신청 파일은 이미 지워졌다. 작업 기록 실패로 삭제를 실패처럼 보이지 않는다.
   }
-  if (item.overlaySha) await removeFile(token, `data/status/${item.id}.json`, item.overlaySha, `inbox: delete ${item.id.slice(0, 8)}`);
-  await appendAudit(token, { at: new Date().toISOString(), login, action: "delete", form: item.form, id: item.id });
 }
 
 export async function readAttachment(token: string, item: InboxItem) {
